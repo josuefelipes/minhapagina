@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pudins Gourmet Premium & ChupChup</title>
+<link rel="icon" href="icon.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Montserrat',sans-serif;background:#FFF0F5;color:#3E2723;}
+header{background:#FF69B4;padding:25px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,0.2);}
+header h1{color:#fff;margin:0;font-family:'Great Vibes', cursive;font-size:3rem;}
+.banner{background:linear-gradient(90deg,#FFB6C1,#FF69B4);color:#fff;text-align:center;padding:5px;margin-bottom:15px;border-radius:20px;box-shadow:0 4px 12px rgba(0,0,0,0.2);}
+.banner h2{margin:0;font-size:1.5rem;}
+.banner p{font-size:1.2rem;}
+.container{padding:20px;max-width:1200px;margin:auto;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:25px;}
+.card{background:linear-gradient(180deg,#FFF0F5,#FFE4E1);padding:15px;border-radius:20px;position:relative;transition:transform 0.3s, box-shadow 0.3s;}
+.card:hover{transform:scale(1.05);box-shadow:0 10px 20px rgba(0,0,0,0.25);}
+.card img{width:100%;height:200px;object-fit:cover;border-radius:15px;}
+.card h3{text-align:center;margin:10px 0 5px;color:#C71585;}
+.card p{text-align:center;margin:0;}
+.fire{position:absolute;top:10px;left:10px;background:#FF1493;padding:6px 10px;border-radius:10px;font-size:13px;color:#fff;font-weight:bold;}
+button,input,select{padding:10px;margin-top:5px;border-radius:10px;border:none;font-weight:600;font-size:1rem;font-family:'Montserrat',sans-serif;}
+button{background:#FF69B4;color:#fff;cursor:pointer;transition:0.3s;}
+button:hover{background:#C71585;}
+input,select{border:1px solid #FFC0CB;}
+
+#miniCarrinho{position:fixed;bottom:20px;right:20px;width:60px;height:60px;background:#FF69B4;border-radius:50%;display:flex;justify-content:center;align-items:center;color:#fff;font-size:28px;cursor:pointer;z-index:1000;box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+#badge{position:absolute;top:-5px;right:-5px;background:#C71585;color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;}
+
+#carrinhoDetalhes{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:90%;max-width:350px;background:#fff0f5;border-radius:20px;padding:15px;box-shadow:0 5px 20px rgba(0,0,0,0.3);z-index:1000;display:none;overflow-y:auto;max-height:80%;}
+#carrinhoDetalhes h3{text-align:center;color:#C71585;margin-top:0;}
+.carrinhoItem{display:flex;align-items:center;margin-bottom:10px;border-bottom:1px solid #FFC0CB;padding-bottom:5px;}
+.carrinhoItem img{width:50px;height:50px;border-radius:10px;margin-right:10px;object-fit:cover;}
+.removeBtn{background:#FF1493;color:#fff;padding:5px 10px;border-radius:10px;font-size:12px;margin-left:auto;cursor:pointer;border:none;}
+.qtyBtn{background:#C71585;color:#fff;padding:2px 7px;margin:0 5px;border-radius:5px;border:none;cursor:pointer;}
+
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:2000;}
+.modal-content{background:#fff0f5;padding:25px;border-radius:20px;width:90%;max-width:400px;text-align:center;}
+
+
+.estoque-baixo{
+color:#FF0000;
+font-weight:bold;
+}
+
+.alerta-estoque{
+color:#FF0000;
+font-size:13px;
+display:block;
+margin-top:5px;
+}
+
+.aviso{
+background:#fff3cd;
+color:#856404;
+padding:12px;
+margin:15px auto;
+max-width:600px;
+border-radius:10px;
+text-align:center;
+font-size:14px;
+font-weight:600;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+border:1px solid #ffeeba;
+animation:piscarAviso 2s infinite;
+}
+
+@keyframes piscarAviso{
+0%{opacity:1;}
+50%{opacity:0.6;}
+100%{opacity:1;}
+}
+
+</style>
+</head>
+<body>
+
+<header>
+<h1>🍮 Pudins Gourmet  -  ChupChup</h1>
+</header>
+
+<div class="banner">
+<h2>Delícias que Encantam 💖</h2>
+<p>Escolha seu sabor, personalize o tamanho e receba em casa!</p>
+</div>
+
+<div class="aviso">
+ ⚠️ As imagens são meramente ilustrativas. O produto pode apresentar variações.
+</div>
+
+<div class="container">
+<div class="grid" id="produtos"></div>
+</div>
+
+<div id="miniCarrinho" onclick="toggleCarrinho()">
+<img src="https://cdn-icons-png.flaticon.com/512/1170/1170678.png" width="28">
+<div id="badge">0</div>
+</div>
+
+<div id="carrinhoDetalhes">
+<h3>Seu Carrinho</h3>
+<div id="carrinhoItens"></div>
+
+<select id="cidade" onchange="atualizaFrete()">
+<option value="">Escolha sua cidade</option>
+<option value="Baixo Guandu">Baixo Guandu</option>
+<option value="Aimorés">Aimorés</option>
+</select>
+
+<input type="text" id="endereco" placeholder="Digite seu endereço">
+
+<p id="freteInfo">Frete: R$ 0.00</p>
+<p>Total: R$ <span id="total">0.00</span></p>
+
+<button onclick="finalizar()">Finalizar no WhatsApp</button>
+</div>
+
+<div class="modal" id="modalTamanho">
+<div class="modal-content">
+<h3>Escolha o tamanho</h3>
+<select id="selecionaTamanho">
+    <option value="120ml">120ml - R$6</option>
+<option value="250ml">250ml - R$8</option>
+<option value="500ml">500ml - R$16</option>
+<option value="1000ml">1000ml - R$35</option>
+</select>
+<button onclick="confirmarTamanho()">Adicionar ao carrinho</button>
+<button onclick="fecharModal()">Cancelar</button>
+
+
+</div>
+</div>
+
+
+
+<script>
+
+    
+let produtos = JSON.parse(localStorage.getItem("produtos")) || [
+{name:"Tradicional",estoque:10,img:"https://images.metroimg.com/2025/12/09114333/Pudim-com-calda-de-frutas-vermelhas-Pexels.jpg",fogo:true},
+{name:"Chocolate",estoque:10,img:"https://static.itdg.com.br/images/1200-675/32a6a2c43e9cafe2f4385bc873a3bb5d/pudim-de-chocolate-branco.png",fogo:false},
+{name:"Coco",estoque:10,img:"https://s2-receitas.glbimg.com/Mse33-GY5x625v546eppuWzIPGU%3D/0x0%3A900x602/810x0/smart/filters%3Astrip_icc%28%29/s.glbimg.com/po/rc/media/2012/10/04/13_37_45_423_f_129365.jpg",fogo:false},
+{name:"Doce de Leite",estoque:10,img:"https://www.receitasnestle.com.br/sites/default/files/styles/recipe_detail_desktop_new/public/srh_recipes/6cd755a8078e1dfad4cf670bf4b43165.jpg?itok=aPt0-o2d",fogo:true},
+{name:"limão",estoque:10,img:"https://images.metroimg.com/2025/12/09114333/Pudim-com-calda-de-frutas-vermelhas-Pexels.jpg",fogo:false},
+{name:"Maracuja",estoque:10,img:"https://midias.agazeta.com.br/2025/12/09/pudim-de-chocolate-branco-com-frutas-vermelhas-da-ale-do-pudim-3049034-article.webp",fogo:false},
+{name:"Morango",estoque:10,img:"https://s2-receitas.glbimg.com/afbeBrWQdcaCZq_vHRN8czc9p3o%3D/0x0%3A667x443/984x0/smart/filters%3Astrip_icc%28%29/i.s3.glbimg.com/v1/AUTH_1f540e0b94d8437dbbc39d567a1dee68/internal_photos/bs/2023/P/t/SsmAUlTxWkYxhFV2FcYA/pudim-de-pistache.jpg",fogo:false},
+{name:"Ninho",estoque:10,img:"",fogo:false}
+];
+
+
+let carrinho=[],total=0,frete=0,produtoSelecionado=null;
+
+function render(){
+
+    
+
+let area=document.getElementById("produtos");
+area.innerHTML="";
+produtos.forEach((p,i)=>{
+area.innerHTML+=`
+<div class="card">
+${p.fogo?'<div class="fire">🔥 Mais vendido</div>':''}
+<img src="${p.img}">
+<h3>${p.name}</h3>
+<p class="${p.estoque <= 3 ? 'estoque-baixo' : ''}">
+Estoque: ${p.estoque}
+
+
+${p.estoque > 0 && p.estoque <= 3 ? '<p>🔥 Últimas unidades</p>' : ''}
+</p>
+
+${p.estoque > 0 
+? `<button onclick="abrirModal(${i})">Escolher</button>` 
+: `<button style="background:#999;cursor:not-allowed;">Esgotado</button>`}
+</div>`;
+});
+atualizaCarrinho();
+}
+
+function abrirModal(i){produtoSelecionado=i;document.getElementById("modalTamanho").style.display="flex";}
+function fecharModal(){document.getElementById("modalTamanho").style.display="none";}
+
+function confirmarTamanho(){
+let tamanho=document.getElementById("selecionaTamanho").value;
+let precos={"120ml":6,"250ml":8,"500ml":16,"1000ml":35}[tamanho];
+let produto=produtos[produtoSelecionado];
+if(produto.estoque<=0){alert("Sem estoque");fecharModal();return;}
+
+let existente=carrinho.find(i=>i.nome===produto.name && i.tamanho===tamanho);
+if(existente){existente.quantidade++;}
+else{carrinho.push({nome:produto.name,tamanho,img:produto.img,preco:precos,quantidade:1});}
+
+produto.estoque--;
+total+=precos;
+localStorage.setItem("produtos", JSON.stringify(produtos));
+fecharModal();
+render();
+}
+
+function removeItem(index){
+let item=carrinho[index];
+let produto=produtos.find(p=>p.name===item.nome);
+if(produto){produto.estoque+=item.quantidade;}
+total-=item.preco*item.quantidade;
+carrinho.splice(index,1);
+localStorage.setItem("produtos", JSON.stringify(produtos));
+render();
+}
+
+function changeQty(index,delta){
+let item=carrinho[index];
+let produto=produtos.find(p=>p.name===item.nome);
+
+if(delta>0 && produto.estoque<=0)return;
+if(item.quantidade+delta<1)return;
+
+item.quantidade+=delta;
+produto.estoque-=delta;
+total+=item.preco*delta;
+
+// 🔥 ESSA LINHA É A CORREÇÃO
+localStorage.setItem("produtos", JSON.stringify(produtos));
+
+render();
+}
+
+
+
+function atualizaFrete(){
+let cidade=document.getElementById("cidade").value;
+if(cidade==="Baixo Guandu")frete=4;
+else if(cidade==="Aimorés")frete=0;
+else frete=0;
+if(total>=49)frete=0;
+document.getElementById("freteInfo").innerText="Frete: R$ "+frete.toFixed(2);
+document.getElementById("total").innerText=(total+frete).toFixed(2);
+}
+
+function atualizaCarrinho(){
+let html="";
+carrinho.forEach((item,index)=>{
+html+=`
+<div class="carrinhoItem">
+<img src="${item.img}">
+<div>
+<span>${item.nome} - ${item.tamanho}</span><br>
+<span>Qtd: ${item.quantidade}</span><br>
+<span>R$ ${(item.preco*item.quantidade).toFixed(2)}</span>
+<button class="qtyBtn" onclick="event.stopPropagation(); changeQty(${index},1)">+</button>
+<button class="qtyBtn" onclick="event.stopPropagation(); changeQty(${index},-1)">-</button>
+</div>
+<button class="removeBtn" onclick="event.stopPropagation(); removeItem(${index})">✖</button>
+</div>`;
+});
+if(html==="")html="Carrinho vazio";
+document.getElementById("carrinhoItens").innerHTML=html;
+document.getElementById("badge").innerText=carrinho.reduce((s,i)=>s+i.quantidade,0);
+atualizaFrete();
+}
+
+function finalizar(){
+if(carrinho.length==0){alert("Carrinho vazio");return;}
+
+let endereco=document.getElementById("endereco").value;
+let totalFinal=total+frete;
+
+let msg=" NOVO PEDIDO%0A";
+msg+="━━━━━━━━━━━━━━━%0A";
+
+carrinho.forEach(i=>{
+msg+=` ${i.nome}%0A`;
+msg+=`    Tamanho: ${i.tamanho}%0A`;
+msg+=`    Quantidade: ${i.quantidade}%0A`;
+msg+=`    Subtotal: R$ ${(i.preco*i.quantidade).toFixed(2)}%0A%0A`;
+});
+
+msg+="━━━━━━━━━━━━━━━%0A";
+msg+=`Entrega%0A`;
+msg+=` ${endereco || "Não informado"}%0A`;
+msg+=` Frete: R$ ${frete.toFixed(2)}%0A`;
+
+msg+="━━━━━━━━━━━━━━━%0A";
+msg+=` TOTAL: R$ ${totalFinal.toFixed(2)}%0A`;
+msg+="━━━━━━━━━━━━━━━%0A";
+msg+=" Obrigado pela preferência!";
+
+window.open("https://wa.me/5533999478799?text="+msg);
+}
+
+function toggleCarrinho(){
+let c=document.getElementById("carrinhoDetalhes");
+c.style.display=(c.style.display==="block")?"none":"block";
+}
+
+document.addEventListener("click",function(e){
+let carrinhoBox=document.getElementById("carrinhoDetalhes");
+let botao=document.getElementById("miniCarrinho");
+
+if(carrinhoBox.style.display==="block" &&
+!carrinhoBox.contains(e.target) &&
+!botao.contains(e.target)){
+carrinhoBox.style.display="none";
+}
+});
+
+render();
+
+window.addEventListener("storage", function(e){
+if(e.key === "produtos"){
+produtos = JSON.parse(localStorage.getItem("produtos")) || produtos;
+render();
+}
+});
+
+setInterval(()=>{
+let dados = localStorage.getItem("produtos");
+if(dados){
+let novos = JSON.parse(dados);
+
+// compara se mudou
+if(JSON.stringify(novos) !== JSON.stringify(produtos)){
+produtos = novos;
+render();
+}
+}
+},1000);
+
+let toques = 0;
+let tempoToque;
+
+document.querySelector("header h1").addEventListener("click", function(e){
+e.stopPropagation();
+
+toques++;
+
+clearTimeout(tempoToque);
+
+tempoToque = setTimeout(()=>{ toques = 0; }, 800);
+
+if(toques === 5){
+toques = 0;
+
+let senha = prompt("Digite a senha do admin:");
+
+if(senha === "TJ040726"){
+window.location.href = "admin.html";
+}else{
+alert("Senha incorreta");
+}
+}
+});
+
+function fakeCompras(){
+let nomes = ["Maria","João","Ana","Carlos","Fernanda","Lucas"];
+let produtosNomes = produtos.map(p=>p.name);
+
+setInterval(()=>{
+let nome = nomes[Math.floor(Math.random()*nomes.length)];
+let prod = produtosNomes[Math.floor(Math.random()*produtosNomes.length)];
+
+let box = document.getElementById("fakeCompra");
+
+box.innerHTML = `🛍️ <b>${nome}</b> acabou de comprar <b>${prod}</b>`;
+box.style.display = "block";
+
+setTimeout(()=>{
+box.style.display = "none";
+},3000);
+
+},8000);
+}
+
+
+
+
+
+</script>
+
+
+</body>
+</html>
